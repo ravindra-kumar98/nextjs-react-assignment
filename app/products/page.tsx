@@ -1,29 +1,35 @@
+import Image from "next/image";
+
 interface Product {
   id: number;
   title: string;
   price: number;
-  images: string[];
+  thumbnail: string;
 }
 
 async function getProducts(): Promise<Product[]> {
-  const res = await fetch(
-    "https://api.escuelajs.co/api/v1/products",
-    {
-      cache: "no-store",
-    }
-  );
+  const res = await fetch("https://dummyjson.com/products", {
+    cache: "no-store",
+  });
 
   if (!res.ok) {
     throw new Error("Failed to fetch products");
   }
 
-  return res.json();
+  const data = await res.json();
+  return data.products;
+}
+
+function getValidImage(src?: string) {
+  if (!src) return "/placeholder.png";
+  if (src.startsWith("http")) return src;
+  return "/placeholder.png";
 }
 
 export default async function ProductsPage() {
   const products = await getProducts();
 
-  if (!products || products.length === 0) {
+  if (!products.length) {
     return (
       <div className="p-6 text-center text-sm text-black/60 dark:text-white/60">
         No products available.
@@ -39,14 +45,15 @@ export default async function ProductsPage() {
         {products.map((product) => (
           <div
             key={product.id}
-            className="rounded-xl border border-black/5 dark:border-white/10 bg-white dark:bg-neutral-900 p-4 shadow-sm transition hover:shadow-md"
+            className="rounded-xl border border-black/5 dark:border-white/10 bg-white dark:bg-neutral-900 p-4 shadow-sm"
           >
-            <div className="mb-3 aspect-square overflow-hidden rounded-lg bg-gray-100 dark:bg-neutral-800">
-              <img
-                src={product.images?.[0]}
+            <div className="relative mb-3 aspect-square overflow-hidden rounded-lg bg-gray-100 dark:bg-neutral-800">
+              <Image
+                src={getValidImage(product.thumbnail)}
                 alt={product.title}
-                className="h-full w-full object-cover"
-                loading="lazy"
+                fill
+                className="object-cover"
+                unoptimized
               />
             </div>
 
@@ -54,9 +61,7 @@ export default async function ProductsPage() {
               {product.title}
             </h2>
 
-            <p className="text-sm font-semibold">
-              ${product.price}
-            </p>
+            <p className="text-sm font-semibold">${product.price.toFixed(2)}</p>
           </div>
         ))}
       </div>

@@ -37,7 +37,10 @@ const authSlice = createSlice({
       .addCase(login.fulfilled, (state, action) => {
         state.status = "idle";
         state.isAuthenticated = true;
-        state.user = { email: action.meta.arg.email };
+        state.user = {
+          email: action.payload.email,
+        };
+        document.cookie = `accessToken=${action.payload.accessToken}; path=/`;
       })
       .addCase(login.rejected, (state, action) => {
         state.status = "failed";
@@ -46,6 +49,10 @@ const authSlice = createSlice({
       .addCase(logout.fulfilled, (state) => {
         state.user = null;
         state.isAuthenticated = false;
+        state.status = "idle";
+        state.error = null;
+        document.cookie =
+          "accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
       });
   },
 });

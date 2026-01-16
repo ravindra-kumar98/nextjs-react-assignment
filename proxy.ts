@@ -3,16 +3,23 @@ import type { NextRequest } from "next/server";
 
 const PUBLIC_ROUTES = ["/", "/login"];
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const token = req.cookies.get("token");
+  const token = req.cookies.get("accessToken");
 
-  // Allow public routes
+  if (
+    pathname.startsWith("/_next") ||
+    pathname.startsWith("/api") ||
+    pathname.startsWith("/favicon.ico") ||
+    pathname.startsWith("/images")
+  ) {
+    return NextResponse.next();
+  }
+
   if (PUBLIC_ROUTES.includes(pathname)) {
     return NextResponse.next();
   }
 
-  // Protect all other routes
   if (!token) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
@@ -21,7 +28,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico).*)",
-  ],
+  matcher: ["/((?!_next|api|favicon.ico).*)"],
 };
