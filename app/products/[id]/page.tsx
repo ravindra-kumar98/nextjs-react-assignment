@@ -1,6 +1,39 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+
+  const res = await fetch(`https://dummyjson.com/products/${id}`);
+  if (!res.ok) {
+    return {
+      title: "Product Not Found",
+    };
+  }
+
+  const product = await res.json();
+
+  return {
+    title: product.title,
+    description: product.description,
+    openGraph: {
+      title: product.title,
+      description: product.description,
+      images: [
+        {
+          url: product.thumbnail,
+        },
+      ],
+    },
+  };
+}
+
 interface Product {
   id: number;
   title: string;
@@ -23,16 +56,17 @@ async function getProduct(id: string): Promise<Product> {
 
 function getValidImage(src?: string) {
   if (!src) return "/placeholder.png";
-  if (src.startsWith("http")) return src;
-  return "/placeholder.png";
+  return src;
 }
 
 export default async function ProductDetailsPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const product = await getProduct(params.id);
+  const { id } = await params;
+
+  const product = await getProduct(id);
 
   return (
     <div className="mx-auto max-w-5xl p-6">
@@ -43,7 +77,7 @@ export default async function ProductDetailsPage({
             alt={product.title}
             fill
             className="object-cover"
-            unoptimized
+            sizes="(max-width: 768px) 100vw, 50vw"
           />
         </div>
 

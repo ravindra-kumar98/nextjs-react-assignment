@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 interface Product {
   id: number;
@@ -22,8 +23,7 @@ async function getProducts(): Promise<Product[]> {
 
 function getValidImage(src?: string) {
   if (!src) return "/placeholder.png";
-  if (src.startsWith("http")) return src;
-  return "/placeholder.png";
+  return src;
 }
 
 export default async function ProductsPage() {
@@ -43,9 +43,10 @@ export default async function ProductsPage() {
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {products.map((product) => (
-          <div
+          <Link
             key={product.id}
-            className="rounded-xl border border-black/5 dark:border-white/10 bg-white dark:bg-neutral-900 p-4 shadow-sm"
+            href={`/products/${product.id}`}
+            className="block rounded-xl border border-black/5 dark:border-white/10 bg-white dark:bg-neutral-900 p-4 shadow-sm transition hover:shadow-md"
           >
             <div className="relative mb-3 aspect-square overflow-hidden rounded-lg bg-gray-100 dark:bg-neutral-800">
               <Image
@@ -53,7 +54,7 @@ export default async function ProductsPage() {
                 alt={product.title}
                 fill
                 className="object-cover"
-                unoptimized
+                sizes="(max-width: 768px) 100vw, 25vw"
               />
             </div>
 
@@ -62,7 +63,7 @@ export default async function ProductsPage() {
             </h2>
 
             <p className="text-sm font-semibold">${product.price.toFixed(2)}</p>
-          </div>
+          </Link>
         ))}
       </div>
     </div>
